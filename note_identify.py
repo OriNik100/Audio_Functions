@@ -59,7 +59,7 @@ def chord_identify (signal, N_FFT=2**14):
 # Parameter Definitions
 ########################
 
-file = 'Cs_note.wav'            # file name
+file = 'notes/Cs_note.wav'            # file name
 N_FFT = 2**14                   # FFT size
 B = 5000                        # one-sided bandwidth
 

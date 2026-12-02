@@ -48,7 +48,6 @@ def note_identify (f_max):
 
     return closest_note, closest_f
 
-
 def chord_identify (signal, N_FFT=2**14):
     """
     We can try using the CFAR algorithm to decide on an adaptive threshold value
@@ -60,17 +59,17 @@ def chord_identify (signal, N_FFT=2**14):
 ########################
 
 file = 'notes/Cs_note.wav'            # file name
-N_FFT = 2**14                   # FFT size
-B = 5000                        # one-sided bandwidth
+N_FFT = 2**14                         # FFT size
+B = 5000                              # one-sided bandwidth
+
+samplerate, sound = wav.read(file)
+t = np.arange(len(sound))
 
 ########################
 # The main code
 ########################
 
 if __name__ == "__main__":
-    samplerate, sound = wav.read(file)
-    t = np.arange(len(sound))
-
     # Check the number of channels
     num_of_channels = sound.shape[1]
     print(f'number of channels: {num_of_channels}')

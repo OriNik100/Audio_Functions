@@ -1,8 +1,10 @@
+from numpy import zeros, zeros_like
 import numpy as np
 import matplotlib.pyplot as plt
 
 import scipy.io.wavfile as wav
 import scipy.io as io
+
 
 from analysis_functions import *
 
@@ -12,8 +14,8 @@ from analysis_functions import *
 
 def note_identify (f_max):
     """
-    input:      f_max
-    outputs:    The note, The error 
+    input:      f_max \n
+    outputs:    The note, The closest frequency 
     """
 
     note_lists_dictionaries = {
@@ -58,12 +60,21 @@ def chord_identify (signal, N_FFT=2**14):
 # Parameter Definitions
 ########################
 
-file = 'notes/Cs_note.wav'            # file name
+file = 'chords/G_3_chord.wav'            # file name
 N_FFT = 2**14                         # FFT size
 B = 5000                              # one-sided bandwidth
 
 samplerate, sound = wav.read(file)
 t = np.arange(len(sound))
+print(sound.shape)
+try:
+    num_of_channels = sound.shape[1]
+except:
+    num_of_channels = 1
+    sound_temp = sound
+    sound = zeros([len(sound_temp),1], dtype=float)
+    for i in range(len(sound)):
+        sound[i] = sound_temp[i]
 
 ########################
 # The main code
@@ -71,11 +82,10 @@ t = np.arange(len(sound))
 
 if __name__ == "__main__":
     # Check the number of channels
-    num_of_channels = sound.shape[1]
     print(f'number of channels: {num_of_channels}')
 
     # The complete signal (summing up all the channels)
-    sound_tot = np.zeros_like(t)
+    sound_tot = np.zeros_like(t, dtype=float)
     for k in range(num_of_channels):
         sound_tot += sound[:, k]
 

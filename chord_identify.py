@@ -1,16 +1,16 @@
 from note_identify import *
-
+from scipy.signal import find_peaks
 def CFAR (
         signal,             # The signal to be analyzed
         gap_size=2,         # Estimated one-sided target width 
-        ref_size=20,        # Number of one sided cells to be averaged
-        bias = 10           # bias 
+        ref_size=30,        # Number of one sided cells to be averaged
+        bias = 3           # bias 
           ):
     """
     This algorithm calculates an array of dynamic thresholds for a given signal.
     """
     # zero pad the signal
-    pad = np.ones(gap_size+ref_size) * signal[0]
+    pad = np.zeros(gap_size+ref_size)
     signal_padded = np.append(pad, signal)
     signal_padded = np.append(signal_padded, pad)
 
@@ -52,7 +52,18 @@ if __name__ == '__main__':
     notes_set = set()
     for i, freq in enumerate(dominant_freqs):
         note, f_closest = note_identify(freq)
-        if np.abs(f_closest-freq) < 5:
+        if np.abs(f_closest-freq) < f_closest / 192:
+            notes_set.add(note)
+
+    print(notes_set)
+
+
+
+    dominant_freqs_2 = [find_peaks(sound_tot_f)[i] for i in range(len(find_peaks(sound_tot_f)))]
+    notes_set = set()
+    for i, freq in enumerate(dominant_freqs):
+        note, f_closest = note_identify(freq)
+        if np.abs(f_closest-freq) < f_closest / 192:
             notes_set.add(note)
 
     print(notes_set)

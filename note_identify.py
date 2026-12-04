@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 
 import scipy.io.wavfile as wav
 import scipy.io as io
+from sound_funcs import record, OUTPUT_FILENAME
 
 
 from analysis_functions import *
@@ -50,29 +51,23 @@ def note_identify (f_max):
 
     return closest_note, closest_f
 
-def chord_identify (signal, N_FFT=2**14):
-    """
-    We can try using the CFAR algorithm to decide on an adaptive threshold value
-    """
-    pass
-
 ########################
 # Parameter Definitions
 ########################
 
-file = 'chords/G_3_chord.wav'            # file name
+file = OUTPUT_FILENAME             # file name
 N_FFT = 2**14                         # FFT size
 B = 5000                              # one-sided bandwidth
 
 samplerate, sound = wav.read(file)
-t = np.arange(len(sound))
+t = np.arange(len(sound)) / samplerate
 print(sound.shape)
 try:
     num_of_channels = sound.shape[1]
 except:
     num_of_channels = 1
     sound_temp = sound
-    sound = zeros([len(sound_temp),1], dtype=float)
+    sound = zeros([len(sound_temp),1], dtype=complex)
     for i in range(len(sound)):
         sound[i] = sound_temp[i]
 
@@ -85,7 +80,7 @@ if __name__ == "__main__":
     print(f'number of channels: {num_of_channels}')
 
     # The complete signal (summing up all the channels)
-    sound_tot = np.zeros_like(t, dtype=float)
+    sound_tot = np.zeros_like(t, dtype=complex)
     for k in range(num_of_channels):
         sound_tot += sound[:, k]
 
@@ -99,7 +94,7 @@ if __name__ == "__main__":
 
     for k in range(num_of_channels):
         sound_f[:, k] = np.fft.fft(sound[:, k], N_FFT)
-        sound_tot_f += sound_f[:, k]
+        sound_tot_f += np.abs(sound_f[:, k])
 
     f = np.fft.fftfreq(N_FFT, d=1/samplerate)
 
@@ -113,7 +108,7 @@ if __name__ == "__main__":
 
     # Identifying the note
     note, f_closest = note_identify(f_max=f_max)
-    print(f'The note: {note}\nFrequency deifference: {np.abs(f_max-f_closest)}')
+    print(f'The note: {note}\nFrequency difference: {np.abs(f_max-f_closest)}')
 
     # Power Spectral Density (PSD) computation
 

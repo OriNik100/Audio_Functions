@@ -55,12 +55,14 @@ def note_identify (f_max):
 # Parameter Definitions
 ########################
 
-file = OUTPUT_FILENAME             # file name
-N_FFT = 2**14                         # FFT size
+file = OUTPUT_FILENAME              # file name
+                                    # FFT size
 B = 5000                              # one-sided bandwidth
 
 samplerate, sound = wav.read(file)
 t = np.arange(len(sound)) / samplerate
+N_FFT = max(2**14, len(t))
+
 print(sound.shape)
 try:
     num_of_channels = sound.shape[1]
@@ -89,17 +91,20 @@ if __name__ == "__main__":
     plt.plot(t, sound_tot)
 
     # FFT on each channel seperately and on the total signal
-    sound_f = np.zeros([N_FFT, num_of_channels])
+    sound_f = np.zeros([N_FFT, num_of_channels], dtype=complex)
     sound_tot_f = np.zeros(N_FFT)
 
     for k in range(num_of_channels):
         sound_f[:, k] = np.fft.fft(sound[:, k], N_FFT)
         sound_tot_f += np.abs(sound_f[:, k])
 
+    # normalize
+    sound_tot_f_normalized = sound_tot_f / np.max(sound_tot_f)
+
     f = np.fft.fftfreq(N_FFT, d=1/samplerate)
 
     plt.figure()
-    plt.plot(f, np.real(sound_tot_f))
+    plt.semilogy(f, np.real(sound_tot_f))
 
 
     # Computing The maximal frequency

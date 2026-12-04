@@ -53,8 +53,6 @@ def mp3_to_wav (src, dst):
 
 
 if __name__ == '__main__':
-    src = "chords_mp3/G_chord.mp3"
-    dst = "chords/G_chord.wav"
 
     record(dst=OUTPUT_FILENAME)
 
